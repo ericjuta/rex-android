@@ -1,0 +1,87 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Personal release signing. scripts/build-apk.sh creates the key once, outside
+// the repository, and passes its location through these variables.
+def keystorePath = System.getenv('REX_POCKET_KEYSTORE')
+def keystorePasswordFile = System.getenv('REX_POCKET_KEYSTORE_PASSWORD_FILE')
+
+android {
+    namespace 'io.rexpocket.app'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'io.rexpocket.app'
+        minSdk 28
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        if (keystorePath && keystorePasswordFile) {
+            release {
+                def password = new File(keystorePasswordFile).text.trim()
+                storeFile file(keystorePath)
+                storeType 'pkcs12'
+                storePassword password
+                keyAlias 'rex-pocket'
+                keyPassword password
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            debuggable false
+            minifyEnabled false
+            if (keystorePath && keystorePasswordFile) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        // The frontend in web/ is the app UI. It is copied verbatim into the
+        // APK assets root and served from
+        // https://appassets.androidplatform.net/assets/ (index.html entry).
+        main.assets.srcDirs += [rootProject.file('web')]
+    }
+
+    androidResources {
+        // Dotfiles, editor leftovers, source maps and docs never ship.
+        ignoreAssetsPattern '!.*:!*~:!*.map:!*.md:!node_modules'
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.kotlin_module', 'META-INF/versions/**', 'kotlin/**']
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+    }
+}
+
+dependencies {
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}
+
+tasks.matching { it.name == 'assembleRelease' }.configureEach {
+    doFirst {
+        if (!keystorePath || !keystorePasswordFile) {
+            throw new GradleException('Release builds must be signed: run scripts/build-apk.sh')
+        }
+    }
+}

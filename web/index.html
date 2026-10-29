@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-src 'none'">
+  <title>Rex Pocket</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="menu" class="icon" aria-label="Toggle sessions">☰</button>
+    <div class="brand"><span class="mark">R</span><span>rex <b>pocket</b></span></div>
+    <div id="connection" role="status" data-state="offline"><span class="dot"></span><span id="connection-text">Disconnected</span></div>
+    <button id="settings" class="icon" aria-label="Connection settings">⚙</button>
+  </header>
+  <div class="workspace">
+    <aside id="sidebar">
+      <div class="side-title"><span>WORKSPACES</span><button id="new-session" aria-label="New session">＋</button></div>
+      <div id="sessions" class="sessions"></div>
+      <div class="side-footer"><span id="host-label">TAILSCALE · MAGICDNS</span><button id="disconnect">Disconnect</button></div>
+    </aside>
+    <main>
+      <nav id="windows" aria-label="Windows"></nav>
+      <div class="pane-heading"><span id="pane-title">Your remote workspace</span><span id="dimensions"></span><button id="ownership" hidden>Take control</button></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="terminal-area"><div id="terminal"></div><div id="empty"><span class="empty-mark">›_</span><h1>Development, untethered.</h1><p>Connect to Rex on your tailnet.<br>Your sessions stay on the host.</p><button id="empty-connect" class="primary">Connect a host</button></div></div>
+      <nav id="panes" aria-label="Panes"></nav>
+      <div class="tools" aria-label="Terminal actions">
+        <button id="keyboard" title="Show keyboard">Keyboard</button><button id="new-window">＋ Tab</button><button id="split">Split</button><button id="reopen">Reconnect pane</button><button id="copy">Copy</button><button id="paste">Paste</button><button id="font-down" aria-label="Smaller font">A−</button><button id="font-up" aria-label="Larger font">A＋</button>
+      </div>
+      <div class="keys" aria-label="Terminal keys">
+        <button data-key="esc">Esc</button><button id="ctrl" aria-pressed="false">Ctrl</button><button id="alt" aria-pressed="false">Alt</button><button data-key="tab">Tab</button><button data-key="interrupt">^C</button><button data-key="up" aria-label="Up arrow">↑</button><button data-key="down" aria-label="Down arrow">↓</button><button data-key="left" aria-label="Left arrow">←</button><button data-key="right" aria-label="Right arrow">→</button><button data-key="home">Home</button><button data-key="end">End</button><button data-key="pgup">PgUp</button><button data-key="pgdn">PgDn</button>
+      </div>
+    </main>
+  </div>
+  <dialog id="connect-dialog">
+    <form id="connect-form">
+      <div class="dialog-heading"><span class="mark">R</span><button type="button" id="close-connect" class="icon" aria-label="Close">×</button></div>
+      <h1>Bring your workspace.</h1>
+      <p>Connect directly to a Rex server using your phone’s Tailscale connection.</p>
+      <label for="host">HOST ADDRESS</label>
+      <input id="host" name="host" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="https://build.tailnet.ts.net:9443" required>
+      <p class="hint">MagicDNS must be enabled and Tailscale connected. HTTPS certificates are verified normally.</p>
+      <div id="connect-error" role="alert"></div>
+      <button id="connect-submit" type="submit" class="primary">Connect to Rex <span>→</span></button>
+      <p class="privacy">Private by design. No accounts, relay, or telemetry in this app. Your host controls access through tailnet ACLs.</p>
+    </form>
+  </dialog>
+  <dialog id="name-dialog"><form id="name-form"><h2 id="name-title">New session</h2><label for="resource-name">Name</label><input id="resource-name" maxlength="128" autocomplete="off" required><label for="working-dir">Working directory (optional)</label><input id="working-dir" placeholder="/home/you/project" autocomplete="off" autocapitalize="none" spellcheck="false"><div class="dialog-buttons"><button type="button" id="cancel-name">Cancel</button><button class="primary" type="submit">Create</button></div></form></dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

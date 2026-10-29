@@ -1,0 +1,30 @@
+# Gradle / Android build output
+.gradle/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Release artifacts
+/dist/
+*.apk
+*.aab
+*.idsig
+
+# Signing material never belongs in the repo
+*.jks
+*.keystore
+*.p12
+*.pk8
+keystore-password
+
+# Local toolchains, if someone points REX_POCKET_TOOLCHAIN_DIR inside the repo
+/toolchain/
+/android-sdk/
+
+# Editors / OS
+.idea/
+*.iml
+.DS_Store
+node_modules/
